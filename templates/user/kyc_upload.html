@@ -1,0 +1,42 @@
+# smartbank/templates/user/kyc_upload.html
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h2>Upload KYC Document</h2>
+            </div>
+            <div class="card-body">
+                 {% if current_user.kyc_verified %}
+                     <div class="alert alert-success" role="alert">
+                         Your KYC is already verified. You don't need to upload again.
+                     </div>
+                 {% elif current_user.kyc_filename %}
+                      <div class="alert alert-info" role="alert">
+                         You have already uploaded a KYC document (<code>{{ current_user.kyc_filename }}</code>). It is awaiting admin verification.
+                      </div>
+                 {% else %}
+                     <p>Please upload a government-issued ID or proof of address (e.g., Passport, Driver's License, Utility Bill) to verify your identity.</p>
+                     <form method="POST" action="{{ url_for('user.kyc_upload') }}" enctype="multipart/form-data">
+                         {{ form.hidden_tag() }}
+                         <div class="mb-3">
+                             {{ form.kyc_file.label(class="form-label") }}
+                             {{ form.kyc_file(class="form-control") }}
+                             {% for error in form.kyc_file.errors %}
+                                 <span class="text-danger">{{ error }}</span><br>
+                             {% endfor %}
+                         </div>
+                         <button type="submit" class="btn btn-primary">{{ form.submit.label }}</button>
+                     </form>
+                 {% endif %}
+            </div>
+             <div class="card-footer text-center">
+                 <a href="{{ url_for('user.dashboard') }}">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+```python

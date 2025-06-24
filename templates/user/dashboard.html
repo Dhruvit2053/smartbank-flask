@@ -1,0 +1,99 @@
+# smartbank/templates/user/dashboard.html
+{% extends "base.html" %}
+
+{% block content %}
+    <h1 class="mb-4">Hello, {{ current_user.full_name }}!</h1>
+
+    {% if not current_user.kyc_verified and not current_user.kyc_filename %}
+         <div class="alert alert-warning" role="alert">
+            Your KYC is not yet verified. Please <a href="{{ url_for('user.kyc_upload') }}" class="alert-link">upload your document</a> to unlock full features.
+        </div>
+    {% elif not current_user.kyc_verified and current_user.kyc_filename %}
+        <div class="alert alert-info" role="alert">
+            Your KYC document has been uploaded and is awaiting admin verification.
+        </div>
+    {% endif %}
+
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3>Your Accounts</h3>
+                </div>
+                <div class="card-body">
+                    {% if accounts %}
+                        <div class="list-group">
+                            {% for account in accounts %}
+                                <a href="{{ url_for('user.account_details', account_id=account.id) }}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">{{ account.account_type.value }} - {{ account.account_number }}</h5>
+                                        <small>{{ account.branch }} Branch</small>
+                                    </div>
+                                    <p class="mb-1">Balance: <strong>${{ account.balance | float | '%.2f' }}</strong></p>
+                                    <small>Created: {{ account.date_created.strftime('%Y-%m-%d') }}</small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p>You don't have any accounts yet.</p>
+                    {% endif %}
+                    <a href="{{ url_for('user.create_account') }}" class="btn btn-primary mt-3">Create New Account</a>
+                     <a href="{{ url_for('user.transfer_money') }}" class="btn btn-secondary mt-3">Transfer Money</a>
+                     <a href="{{ url_for('user.transaction_history') }}" class="btn btn-info mt-3">View History</a>
+                </div>
+            </div>
+
+             <div class="card mb-4">
+                <div class="card-header">
+                    <h3>Your Loans</h3>
+                </div>
+                <div class="card-body">
+                    {% if loans %}
+                        <ul class="list-group">
+                            {% for loan in loans %}
+                                <a href="{{ url_for('user.loan_details', loan_id=loan.id) }}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">{{ loan.loan_type }} - Req: ${{ loan.amount_requested | float | '%.2f' }}</h5>
+                                        <small class="{% if loan.status == 'PENDING' %}text-warning{% elif loan.status == 'APPROVED' %}text-success{% elif loan.status == 'REJECTED' %}text-danger{% else %}text-info{% endif %}">{{ loan.status.value }}</small>
+                                    </div>
+                                     {% if loan.amount_approved %}
+                                        <p class="mb-1">Approved: <strong>${{ loan.amount_approved | float | '%.2f' }}</strong></p>
+                                     {% endif %}
+                                     {% if loan.disbursement_account %}
+                                         <small>Disbursement Account: {{ loan.disbursement_account.account_number }}</small>
+                                     {% endif %}
+                                </a>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>You have no active or pending loan applications.</p>
+                    {% endif %}
+                     <a href="{{ url_for('user.apply_loan') }}" class="btn btn-primary mt-3">Apply for a New Loan</a>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-md-4">
+             <div class="card">
+                <div class="card-header">
+                    <h3>Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                     <div class="list-group">
+                         {% if not current_user.kyc_verified %}
+                             <a href="{{ url_for('user.kyc_upload') }}" class="list-group-item list-group-item-action">Upload KYC Document</a>
+                         {% endif %}
+                        <a href="{{ url_for('user.create_account') }}" class="list-group-item list-group-item-action">Create New Account</a>
+                        <a href="{{ url_for('user.transfer_money') }}" class="list-group-item list-group-item-action">Transfer Money</a>
+                        <a href="{{ url_for('user.apply_loan') }}" class="list-group-item list-group-item-action">Apply for Loan</a>
+                        <a href="{{ url_for('user.transaction_history') }}" class="list-group-item list-group-item-action">View Transaction History</a>
+                        {# Add links for Cheque/ATM requests if implemented #}
+                    </div>
+                </div>
+             </div>
+        </div>
+    </div>
+{% endblock %}
+```
+```python

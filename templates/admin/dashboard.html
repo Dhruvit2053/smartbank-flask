@@ -1,0 +1,121 @@
+# smartbank/templates/admin/dashboard.html
+{% extends "base.html" %}
+
+{% block content %}
+    <h1 class="mb-4">Admin Dashboard</h1>
+
+     {% if current_user.role.name != 'ADMIN' %}
+         <div class="alert alert-danger" role="alert">
+            You do not have admin privileges. Access denied.
+         </div>
+     {% else %}
+         <div class="row mb-4">
+             <div class="col-md-3">
+                 <div class="card text-white bg-primary mb-3">
+                     <div class="card-header">Total Users</div>
+                     <div class="card-body">
+                         <h5 class="card-title">{{ user_count }}</h5>
+                     </div>
+                 </div>
+             </div>
+              <div class="col-md-3">
+                 <div class="card text-white bg-success mb-3">
+                     <div class="card-header">Total Balance (All Accounts)</div>
+                     <div class="card-body">
+                         <h5 class="card-title">${{ total_balance | float | '%.2f' }}</h5>
+                     </div>
+                 </div>
+             </div>
+              <div class="col-md-3">
+                 <div class="card text-white bg-warning mb-3">
+                     <div class="card-header">Pending Loan Requests</div>
+                     <div class="card-body">
+                         <h5 class="card-title">{{ pending_loans_count }}</h5>
+                     </div>
+                 </div>
+             </div>
+              <div class="col-md-3">
+                 <div class="card text-white bg-info mb-3">
+                     <div class="card-header">Unverified KYC</div>
+                     <div class="card-body">
+                         <h5 class="card-title">{{ unverified_kyc_count }}</h5>
+                     </div>
+                 </div>
+             </div>
+         </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                 <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Recent Users</h4>
+                    </div>
+                     <div class="card-body">
+                         {% if recent_users %}
+                              <ul class="list-group">
+                                 {% for user in recent_users %}
+                                      <li class="list-group-item d-flex justify-content-between align-items-start">
+                                          <div>
+                                              <a href="{{ url_for('admin.view_user', user_id=user.id) }}"><strong>{{ user.username }}</strong></a> ({{ user.full_name }})
+                                              <br><small>{{ user.email }}</small>
+                                          </div>
+                                           <span class="badge bg-secondary rounded-pill">{{ user.date_joined.strftime('%Y-%m-%d') }}</span>
+                                      </li>
+                                 {% endfor %}
+                              </ul>
+                         {% else %}
+                              <p>No recent users.</p>
+                         {% endif %}
+                          <a href="{{ url_for('admin.user_list') }}" class="btn btn-sm btn-outline-primary mt-3">View All Users</a>
+                     </div>
+                 </div>
+            </div>
+             <div class="col-md-6">
+                 <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Recent Transactions</h4>
+                    </div>
+                     <div class="card-body">
+                          {% if recent_transactions %}
+                              <ul class="list-group">
+                                 {% for txn in recent_transactions %}
+                                      <li class="list-group-item">
+                                          <div>
+                                              <strong>{{ txn.transaction_type.value }}</strong>
+                                              ${{ txn.amount | float | '%.2f' }}
+                                          </div>
+                                          <small>{{ txn.timestamp.strftime('%Y-%m-%d %H:%M') }}</small><br>
+                                           {% set from_acc = Account.query.get(txn.from_account_id) if txn.from_account_id else None %}
+                                           {% set to_acc = Account.query.get(txn.to_account_id) if txn.to_account_id else None %}
+                                           <small>From: {{ from_acc.account_number if from_acc else 'N/A' }} | To: {{ to_acc.account_number if to_acc else 'N/A' }}</small>
+                                      </li>
+                                 {% endfor %}
+                              </ul>
+                         {% else %}
+                              <p>No recent transactions.</p>
+                         {% endif %}
+                          {# Add link to view all transactions if needed #}
+                     </div>
+                 </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Admin Actions</h4>
+            </div>
+             <div class="card-body">
+                 <div class="list-group">
+                    <a href="{{ url_for('admin.user_list') }}" class="list-group-item list-group-item-action">Manage Users</a>
+                    <a href="{{ url_for('admin.kyc_verification') }}" class="list-group-item list-group-item-action">Verify KYC Documents <span class="badge bg-primary rounded-pill">{{ unverified_kyc_count if unverified_kyc_count > 0 else '' }}</span></a>
+                    <a href="{{ url_for('admin.loan_requests') }}" class="list-group-item list-group-item-action">Manage Loan Requests <span class="badge bg-primary rounded-pill">{{ pending_loans_count if pending_loans_count > 0 else '' }}</span></a>
+                    <a href="{{ url_for('admin.cheque_processing') }}" class="list-group-item list-group-item-action disabled" aria-disabled="true">Manage Cheque Processing (Placeholder)</a>
+                    <a href="{{ url_for('admin.atm_requests') }}" class="list-group-item list-group-item-action disabled" aria-disabled="true">Manage ATM Card Requests (Placeholder)</a>
+                 </div>
+             </div>
+        </div>
+     {% endif %}
+
+{% endblock %}
+```
+```python

@@ -1,0 +1,66 @@
+# smartbank/templates/user/account_details.html
+{% extends "base.html" %}
+
+{% block content %}
+    <h1 class="mb-4">{{ account.account_type.value }} Details</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Account Number: {{ account.account_number }}</h5>
+            <p class="card-text">Current Balance: <strong>${{ account.balance | float | '%.2f' }}</strong></p>
+            <p class="card-text">Created: {{ account.date_created.strftime('%Y-%m-%d') }}</p>
+            <p class="card-text">Status: <span class="badge bg-{% if account.is_active %}success{% else %}danger{% endif %}">{{ "Active" if account.is_active else "Inactive" }}</span></p>
+             <p class="card-text">Branch: {{ account.branch }}</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Recent Transactions</h4>
+        </div>
+        <div class="card-body">
+            {% if transactions %}
+                <ul class="list-group">
+                    {% for txn in transactions %}
+                        <li class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ txn.transaction_type.value }}</h6>
+                                <small>{{ txn.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                             {% set txn_amount = txn.amount | float %}
+                             {% set is_debit = txn.from_account_id == account.id %}
+                             {% set is_credit = txn.to_account_id == account.id %}
+
+                             <p class="mb-1 {% if is_debit %}text-danger{% elif is_credit %}text-success{% endif %}">
+                                 Amount: <strong>{{ "-" if is_debit }}{{ "+" if is_credit and not is_debit }}${{ abs(txn_amount) | '%.2f' }}</strong>
+                             </p>
+
+                            {% if txn.from_account_id and txn.to_account_id %}
+                                {% set from_acc = Account.query.get(txn.from_account_id) %}
+                                {% set to_acc = Account.query.get(txn.to_account_id) %}
+                                <small>From: {{ from_acc.account_number if from_acc else 'N/A' }} | To: {{ to_acc.account_number if to_acc else 'N/A' }}</small>
+                            {% elif txn.from_account_id %}
+                                {% set from_acc = Account.query.get(txn.from_account_id) %}
+                                <small>From: {{ from_acc.account_number if from_acc else 'N/A' }}</small>
+                            {% elif txn.to_account_id %}
+                                {% set to_acc = Account.query.get(txn.to_account_id) %}
+                                <small>To: {{ to_acc.account_number if to_acc else 'N/A' }}</small>
+                            {% endif %}
+
+                             {% if txn.description %}
+                                 <p class="mb-1"><small>Description: {{ txn.description }}</small></p>
+                             {% endif %}
+
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No recent transactions for this account.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('user.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}
+```
+```python

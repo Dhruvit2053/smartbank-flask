@@ -1,0 +1,54 @@
+/* smartbank/static/css/style.css */
+/* smartbank/static/css/style.css */
+
+/* Basic body padding */
+body {
+    padding-top: 56px; /* Adjust based on your fixed navbar height */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Ensure footer stays at bottom */
+}
+
+.container {
+    flex: 1; /* Allow content to grow and push footer down */
+}
+
+/* Footer styling */
+footer {
+    flex-shrink: 0; /* Prevent footer from shrinking */
+}
+
+/* Custom styles for dashboard cards, forms, etc. */
+.card-header h3,
+.card-header h4 {
+    margin-bottom: 0;
+}
+
+.form-control {
+    margin-bottom: 10px; /* Add some space below form fields */
+}
+
+/* Adjust alert margins */
+.alert {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+/* Style for transaction history rows */
+.table-success td {
+    background-color: #d4edda !important; /* Light green for credits */
+}
+.table-danger td {
+    background-color: #f8d7da !important; /* Light red for debits */
+}
+.table-info td {
+    background-color: #d1ecf1 !important; /* Light blue for internal */
+}
+
+/* Optional: Style for currency display */
+.text-success strong::before { content: "+"; }
+.text-danger strong::before { content: "-"; }
+
+
+/* Add more custom styles as needed */
+

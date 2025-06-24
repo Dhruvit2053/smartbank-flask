@@ -1,0 +1,42 @@
+# smartbank/templates/auth/login.html
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+         <div class="card">
+            <div class="card-header">
+                <h2>Login to SmartBank</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.username.label(class="form-label") }}
+                        {{ form.username(class="form-control", size=32) }}
+                        {% for error in form.username.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control", size=32) }}
+                        {% for error in form.password.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3 form-check">
+                        {{ form.remember(class="form-check-input") }}
+                        {{ form.remember.label(class="form-check-label") }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ form.submit.label }}</button>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                 New User? <a href="{{ url_for('auth.register') }}">Register for an Account</a>.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+```python

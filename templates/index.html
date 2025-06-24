@@ -1,0 +1,121 @@
+# smartbank/templates/index.html
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="p-5 mb-4 bg-light rounded-3">
+        <div class="container-fluid py-5 text-center">
+            <h1 class="display-5 fw-bold">Welcome to SmartBank</h1>
+            <p class="col-md-8 fs-4 mx-auto">Your reliable partner for all your banking needs. Secure, fast, and smart.</p>
+            <hr class="my-4">
+            <p>Manage your accounts, transfer funds, view history, and apply for loans easily.</p>
+
+            {% if current_user.is_authenticated %}
+                {% if current_user.role.name == 'ADMIN' %}
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('admin.dashboard') }}" role="button">Go to Admin Dashboard</a>
+                {% else %}
+                     <a class="btn btn-primary btn-lg" href="{{ url_for('user.dashboard') }}" role="button">Go to Your Dashboard</a>
+                {% endif %}
+            {% else %}
+                <a class="btn btn-primary btn-lg me-2" href="{{ url_for('auth.register') }}" role="button">Sign Up Now</a>
+                <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}" role="button">Login</a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="row align-items-md-stretch">
+        <div class="col-md-6">
+            <div class="h-100 p-5 text-bg-dark rounded-3">
+                <h2>User Features</h2>
+                <p>Secure registration & login, account management, fund transfers, transaction history, and loan applications.</p>
+                <a class="btn btn-outline-light" href="{{ url_for('auth.register') }}" type="button">Learn More</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="h-100 p-5 bg-light border rounded-3">
+                <h2>Admin Panel</h2>
+                <p>Manage users, verify KYC documents, approve loans, and oversee bank operations.</p>
+                 {% if current_user.is_authenticated and current_user.role.name == 'ADMIN' %}
+                     <a class="btn btn-outline-secondary" href="{{ url_for('admin.dashboard') }}" type="button">Go to Admin Panel</a>
+                 {% else %}
+                    <a class="btn btn-outline-secondary" href="{{ url_for('auth.login') }}" type="button">Admin Login</a>
+                 {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+```
+```python
+# smartbank/templates/auth/register.html
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h2>Register for SmartBank</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.username.label(class="form-label") }}
+                        {{ form.username(class="form-control", size=32) }}
+                        {% for error in form.username.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control", size=32) }}
+                        {% for error in form.email.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                     <div class="mb-3">
+                        {{ form.full_name.label(class="form-label") }}
+                        {{ form.full_name(class="form-control", size=32) }}
+                        {% for error in form.full_name.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                     <div class="mb-3">
+                        {{ form.phone.label(class="form-label") }}
+                        {{ form.phone(class="form-control", size=32) }}
+                        {% for error in form.phone.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                     <div class="mb-3">
+                        {{ form.address.label(class="form-label") }}
+                        {{ form.address(class="form-control", rows=3) }}
+                        {% for error in form.address.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control", size=32) }}
+                        {% for error in form.password.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.confirm_password.label(class="form-label") }}
+                        {{ form.confirm_password(class="form-control", size=32) }}
+                        {% for error in form.confirm_password.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ form.submit.label }}</button>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                 Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a>.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+```python

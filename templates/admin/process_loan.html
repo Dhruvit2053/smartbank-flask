@@ -1,0 +1,122 @@
+# smartbank/templates/admin/process_loan.html
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h2>Process Loan Request #{{ loan.id }}</h2>
+            </div>
+            <div class="card-body">
+                 <p><strong>Applicant:</strong> {{ loan.applicant.full_name }} ({{ loan.applicant.username }})</p>
+                 <p><strong>Loan Type:</strong> {{ loan.loan_type }}</p>
+                 <p><strong>Amount Requested:</strong> ${{ loan.amount_requested | float | '%.2f' }}</p>
+                 <p><strong>Term:</strong> {{ loan.term_months }} Months</p>
+                 <p><strong>Application Date:</strong> {{ loan.application_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                 <p><strong>Current Status:</strong>
+                     <span class="badge bg-{% if loan.status == 'PENDING' %}warning{% elif loan.status == 'APPROVED' or loan.status == 'DISBURSED' %}success{% elif loan.status == 'REJECTED' %}danger{% else %}info{% endif %}">
+                         {{ loan.status.value }}
+                    </span>
+                 </p>
+                  {% if loan.disbursement_account %}
+                    <p><strong>Disbursement Account:</strong> {{ loan.disbursement_account.account_number }} ({{ loan.disbursement_account.account_type.value }})</p>
+                 {% else %}
+                     <p class="text-danger"><strong>Disbursement Account:</strong> Not found!</p>
+                 {% endif %}
+
+                 {% if loan.status != LoanStatus.PENDING %}
+                      <hr>
+                      <h6>Current Approval Details:</h6>
+                      <p><strong>Approved Amount:</strong> ${{ loan.amount_approved | float | '%.2f' if loan.amount_approved is not none else 'N/A' }}</p>
+                      <p><strong>Interest Rate:</strong> {{ loan.interest_rate | float | '%.2f' if loan.interest_rate is not none else 'N/A' }}%</p>
+                      <p><strong>Approved Term:</strong> {{ loan.term_months if loan.term_months is not none else 'N/A' }} Months</p>
+                      <p><strong>Approval Date:</strong> {{ loan.approval_date.strftime('%Y-%m-%d %H:%M') if loan.approval_date else 'N/A' }}</p>
+                 {% endif %}
+
+                 {% if loan.status == LoanStatus.APPROVED %}
+                     <hr>
+                     <a href="{{ url_for('admin.disburse_loan', loan_id=loan.id) }}" class="btn btn-success">Disburse Loan Funds</a>
+                      <hr>
+                 {% elif loan.status == LoanStatus.DISBURSED %}
+                      <div class="alert alert-success" role="alert">
+                         Loan funds have been disbursed.
+                     </div>
+                 {% endif %}
+
+
+                 {% if loan.status == LoanStatus.PENDING %}
+                     <hr>
+                     <h6>Process Application:</h6>
+                     <form method="POST" action="{{ url_for('admin.process_loan', loan_id=loan.id) }}">
+                         {{ form.hidden_tag() }}
+                         <div class="mb-3">
+                             {{ form.status.label(class="form-label") }}
+                             {{ form.status(class="form-select") }}
+                             {% for error in form.status.errors %}
+                                 <span class="text-danger">{{ error }}</span><br>
+                             {% endfor %}
+                         </div>
+
+                         {# Show approval fields only if status is approved (using JS or separate template parts is better) #}
+                         {# Basic approach: show if status is not rejected #}
+                         <div id="approval-fields" {% if loan.status == LoanStatus.REJECTED.name %} style="display: none;" {% endif %}>
+                             <div class="mb-3">
+                                 {{ form.amount_approved.label(class="form-label") }}
+                                 {{ form.amount_approved(class="form-control", placeholder="Approved Amount") }}
+                                 {% for error in form.amount_approved.errors %}
+                                     <span class="text-danger">{{ error }}</span><br>
+                                 {% endfor %}
+                             </div>
+                             <div class="mb-3">
+                                 {{ form.interest_rate.label(class="form-label") }}
+                                 {{ form.interest_rate(class="form-control", placeholder="e.g., 5.5") }}
+                                 {% for error in form.interest_rate.errors %}
+                                     <span class="text-danger">{{ error }}</span><br>
+                                 {% endfor %}
+                             </div>
+                              <div class="mb-3">
+                                 {{ form.term_months.label(class="form-label") }}
+                                 {{ form.term_months(class="form-control", placeholder="e.g., 60") }}
+                                 {% for error in form.term_months.errors %}
+                                     <span class="text-danger">{{ error }}</span><br>
+                                 {% endfor %}
+                             </div>
+                         </div>
+
+                         <button type="submit" class="btn btn-primary">{{ form.submit.label }}</button>
+                     </form>
+
+                      {# Simple JS to toggle approval fields based on status select #}
+                      <script>
+                          document.addEventListener('DOMContentLoaded', function() {
+                              const statusSelect = document.getElementById('status');
+                              const approvalFields = document.getElementById('approval-fields');
+
+                              function toggleApprovalFields() {
+                                  // Show fields if status is APPROVED, hide otherwise
+                                  if (statusSelect.value === 'APPROVED') {
+                                      approvalFields.style.display = 'block';
+                                  } else {
+                                      approvalFields.style.display = 'none';
+                                  }
+                              }
+
+                              statusSelect.addEventListener('change', toggleApprovalFields);
+
+                              // Initial state on page load
+                              toggleApprovalFields();
+                          });
+                      </script>
+
+                 {% endif %}
+            </div>
+             <div class="card-footer text-center">
+                 <a href="{{ url_for('admin.loan_requests') }}">Back to Loan Requests</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+```python

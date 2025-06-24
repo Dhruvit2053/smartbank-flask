@@ -1,0 +1,34 @@
+# smartbank/templates/admin/loan_requests.html
+{% extends "base.html" %}
+
+{% block content %}
+    <h1 class="mb-4">Pending Loan Requests</h1>
+
+    {% if pending_loans %}
+        <div class="list-group">
+            {% for loan in pending_loans %}
+                <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <div>
+                         Loan #{{ loan.id }} for <strong>{{ loan.applicant.username }}</strong> ({{ loan.applicant.full_name }})
+                        <br><small>Type: {{ loan.loan_type }} | Requested: ${{ loan.amount_requested | float | '%.2f' }} | Term: {{ loan.term_months }} months</small>
+                         <br><small>Applied On: {{ loan.application_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                         {% if loan.disbursement_account %}
+                             <br><small>Disbursement Account: {{ loan.disbursement_account.account_number }} ({{ loan.disbursement_account.account_type.value }})</small>
+                         {% endif %}
+                    </div>
+                    <div>
+                        <a href="{{ url_for('admin.process_loan', loan_id=loan.id) }}" class="btn btn-sm btn-primary">Review & Process</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-success" role="alert">
+            No pending loan requests.
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}
+```
+```python

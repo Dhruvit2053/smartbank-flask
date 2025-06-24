@@ -1,0 +1,31 @@
+# smartbank/templates/admin/cheque_processing.html
+{% extends "base.html" %}
+
+{% block content %}
+    <h1 class="mb-4">Cheque Processing (Placeholder)</h1>
+
+    <div class="alert alert-info" role="alert">
+        This page is a placeholder for the Cheque Processing feature.
+        It would list cheques awaiting processing (e.g., deposited, presented for payment)
+        and provide options to update their status (Cleared, Bounced, etc.).
+    </div>
+
+    {# Example Structure (replace with actual data/loop) #}
+    {% if pending_cheques %}
+        <div class="list-group">
+            {% for cheque in pending_cheques %}
+                 <div class="list-group-item list-group-item-action">
+                    Cheque #{{ cheque.cheque_number }} for ${{ cheque.amount }} from Account {{ cheque.account.account_number }} (Status: {{ cheque.status }})
+                    {# Add buttons/links to process #}
+                 </div>
+            {% endfor %}
+        </div>
+    {% else %}
+         <p>No cheques currently pending processing.</p>
+    {% endif %}
+
+
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}
+```
+```python

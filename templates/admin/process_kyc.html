@@ -1,0 +1,50 @@
+# smartbank/templates/admin/process_kyc.html
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h2>Process KYC for {{ user.username }}</h2>
+            </div>
+            <div class="card-body">
+                 {% if user.kyc_verified %}
+                     <div class="alert alert-success" role="alert">
+                         KYC for this user is already verified.
+                     </div>
+                     <a href="{{ url_for('admin.kyc_verification') }}" class="btn btn-secondary">Back to Queue</a>
+                 {% elif not user.kyc_filename %}
+                     <div class="alert alert-warning" role="alert">
+                        This user has not uploaded a KYC document yet.
+                    </div>
+                     <a href="{{ url_for('admin.kyc_verification') }}" class="btn btn-secondary">Back to Queue</a>
+                 {% else %}
+                     <p>Review the document uploaded by <strong>{{ user.full_name }} ({{ user.username }})</strong>.</p>
+                     <p><strong>Uploaded File:</strong> <code>{{ user.kyc_filename }}</code></p>
+                     <p>
+                         <a href="{{ url_for('admin.view_kyc_doc', filename=user.kyc_filename) }}" class="btn btn-info" target="_blank">View Document</a>
+                     </p>
+                     <hr>
+                     <form method="POST" action="{{ url_for('admin.process_kyc', user_id=user.id) }}">
+                         {{ form.hidden_tag() }}
+                         <div class="mb-3 form-check">
+                             {{ form.verify(class="form-check-input") }}
+                             {{ form.verify.label(class="form-check-label") }}
+                             {% for error in form.verify.errors %}
+                                 <span class="text-danger">{{ error }}</span><br>
+                             {% endfor %}
+                         </div>
+                         <button type="submit" class="btn btn-primary">{{ form.submit.label }}</button>
+                     </form>
+                 {% endif %}
+            </div>
+             <div class="card-footer text-center">
+                 <a href="{{ url_for('admin.kyc_verification') }}">Back to KYC Queue</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+```python

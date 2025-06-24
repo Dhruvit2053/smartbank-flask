@@ -1,0 +1,31 @@
+# smartbank/templates/admin/atm_requests.html
+{% extends "base.html" %}
+
+{% block content %}
+    <h1 class="mb-4">ATM Card Requests (Placeholder)</h1>
+
+    <div class="alert alert-info" role="alert">
+        This page is a placeholder for the ATM Card Requests feature.
+        It would list user requests for new ATM cards or card replacements
+        and provide options to approve/reject and manage card statuses (Issue, Activate, Block).
+    </div>
+
+     {# Example Structure (replace with actual data/loop) #}
+    {% if pending_requests %}
+        <div class="list-group">
+            {% for request in pending_requests %}
+                 <div class="list-group-item list-group-item-action">
+                    ATM Card Request for {{ request.user.full_name }} (Account {{ request.account.account_number }}) - Status: {{ request.status }}
+                    {# Add buttons/links to process #}
+                 </div>
+            {% endfor %}
+        </div>
+    {% else %}
+         <p>No ATM card requests currently pending.</p>
+    {% endif %}
+
+
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}
+```
+```python

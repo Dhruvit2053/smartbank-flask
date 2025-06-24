@@ -1,0 +1,35 @@
+# smartbank/templates/admin/verify_kyc.html
+{% extends "base.html" %}
+
+{% block content %}
+    <h1 class="mb-4">KYC Verification Queue</h1>
+
+    {% if users_to_verify %}
+        <div class="list-group">
+            {% for user in users_to_verify %}
+                <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <div>
+                         <strong>{{ user.username }}</strong> ({{ user.full_name }}) - {{ user.email }}
+                        <br><small>Uploaded: {{ user.date_joined.strftime('%Y-%m-%d') }}</small>
+                    </div>
+                    <div>
+                        {% if user.kyc_filename %}
+                             <a href="{{ url_for('admin.view_kyc_doc', filename=user.kyc_filename) }}" class="btn btn-sm btn-outline-info me-2" target="_blank">View Document</a>
+                        {% else %}
+                            <span class="text-muted me-2">No Document Uploaded</span>
+                        {% endif %}
+                        <a href="{{ url_for('admin.process_kyc', user_id=user.id) }}" class="btn btn-sm btn-primary">Process</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-success" role="alert">
+            No users pending KYC verification.
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}
+```
+```python

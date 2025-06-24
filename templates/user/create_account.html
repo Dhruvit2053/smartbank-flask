@@ -1,0 +1,38 @@
+# smartbank/templates/user/create_account.html
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h2>Create New Bank Account</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('user.create_account') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.account_type.label(class="form-label") }}
+                        {{ form.account_type(class="form-select") }}
+                        {% for error in form.account_type.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                     <div class="mb-3">
+                        {{ form.branch.label(class="form-label") }}
+                        {{ form.branch(class="form-control", placeholder="e.g., Main Branch, Rural Branch", size=50) }}
+                        {% for error in form.branch.errors %}
+                            <span class="text-danger">{{ error }}</span><br>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ form.submit.label }}</button>
+                </form>
+            </div>
+             <div class="card-footer text-center">
+                 <a href="{{ url_for('user.dashboard') }}">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+```python

@@ -1,0 +1,58 @@
+# smartbank/templates/user/apply_loan.html
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h2>Apply for a New Loan</h2>
+            </div>
+            <div class="card-body">
+                {% if not form.disbursement_account.choices %}
+                     <div class="alert alert-warning" role="alert">
+                         You need a Savings, Current, or Forex account to receive loan funds. Please <a href="{{ url_for('user.create_account') }}" class="alert-link">create one</a> first.
+                     </div>
+                {% else %}
+                    <form method="POST" action="{{ url_for('user.apply_loan') }}">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.loan_type.label(class="form-label") }}
+                            {{ form.loan_type(class="form-select") }}
+                            {% for error in form.loan_type.errors %}
+                                <span class="text-danger">{{ error }}</span><br>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.amount_requested.label(class="form-label") }}
+                            {{ form.amount_requested(class="form-control", placeholder="e.g., 10000.00") }}
+                            {% for error in form.amount_requested.errors %}
+                                <span class="text-danger">{{ error }}</span><br>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.term_months.label(class="form-label") }}
+                            {{ form.term_months(class="form-control", placeholder="e.g., 60") }}
+                            {% for error in form.term_months.errors %}
+                                <span class="text-danger">{{ error }}</span><br>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.disbursement_account.label(class="form-label") }}
+                            {{ form.disbursement_account(class="form-select") }}
+                            {% for error in form.disbursement_account.errors %}
+                                <span class="text-danger">{{ error }}</span><br>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary">{{ form.submit.label }}</button>
+                    </form>
+                {% endif %}
+            </div>
+             <div class="card-footer text-center">
+                 <a href="{{ url_for('user.dashboard') }}">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+```python
